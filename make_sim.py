@@ -156,24 +156,33 @@ def breakdown_rows(cfg, ga, gb, res):
     common = Counter(zip(ga.tolist(), gb.tolist())).most_common(1)[0]
     ia = int(np.argmax(np.where(res == 0, ga - gb, -99)))
     ib = int(np.argmax(np.where(res == 1, gb - ga, -99)))
-    return [
+    rows = [
         ("MOST COMMON SCORE", f"{common[0][0]} - {common[0][1]}", f"happened {common[1]} times", INK),
         (f"BIGGEST {cfg['a'].get('full', cfg['a']['name'])} WIN", f"{ga[ia]} - {gb[ia]}", "", team_ink(cfg["a"])),
         (f"BIGGEST {cfg['b'].get('full', cfg['b']['name'])} WIN", f"{ga[ib]} - {gb[ib]}", "", team_ink(cfg["b"])),
     ]
+    if cfg.get("two_leg"):
+        a2 = ga[: len(ga) // 2 * 2].reshape(-1, 2).sum(1)
+        b2 = gb[: len(gb) // 2 * 2].reshape(-1, 2).sum(1)
+        wa2, wb2 = int((a2 > b2).sum()), int((a2 < b2).sum())
+        rows.append(("UCL TWO-LEGGED TIE", f"{wa2} - {wb2}", f"{len(a2) - wa2 - wb2} went to penalties",
+                     team_ink(cfg["a"] if wa2 >= wb2 else cfg["b"])))
+    return rows
 
 
 def scene_breakdown(cfg, rows, n, shown, t):
     img, d = new()
     header(d, cfg, n, by=400, r=110)
     centered(d, "THE BREAKDOWN", 720, font(70), INK)
+    four = len(rows) > 3
+    step, sz, sub_dy = (240, 120, 180) if four else (300, 150, 225)
     for i, (label, score, sub, col) in enumerate(rows[:shown]):
         a = ease(t / 0.35) if i == shown - 1 else 1.0
-        y = 850 + i * 300 + int((1 - a) * 40)
+        y = (830 if four else 850) + i * step + int((1 - a) * 40)
         centered(d, label, y, font(40, False), mix(GREY, a))
-        centered(d, score, y + 55, font(150), mix(col, a))
+        centered(d, score, y + 52, font(sz), mix(col, a))
         if sub:
-            centered(d, sub, y + 225, font(34, False), mix((140, 140, 140), a))
+            centered(d, sub, y + sub_dy, font(32, False), mix((140, 140, 140), a))
     return img
 
 
@@ -196,17 +205,25 @@ def main(cfg_path, out):
     rows = breakdown_rows(cfg, ga, gb, res)
     stats = cfg.get("stats", [])
 
-    plan = [("hook", i / 90) for i in range(90)]
+    tm = cfg.get("timing", {})
+    fr = lambda sec: max(1, round(sec * FPS))
+    hk = fr(tm.get("hook", 3))
+    plan = [("hook", min(1, i / 90)) for i in range(hk)]
+    tape_d = tm.get("tape", [3] * len(stats))
     for r in range(1, len(stats) + 1):
-        plan += [("tape", r, i / 90) for i in range(90)]
-    if stats:
+        k = fr(tape_d[r - 1])
+        plan += [("tape", r, min(1, i / 90)) for i in range(k)]
+    if stats and "tape" not in tm:
         plan += [("tape", len(stats), 1.0)] * 45
-    sim = 600
+    sim = fr(tm.get("sim", 20))
     plan += [("sim", int(n * (1 - (1 - j / sim) ** 1.8))) for j in range(1, sim + 1)]
-    plan += [("sim", n)] * 30
-    for r in range(1, 4):
-        plan += [("break", r, i / 75) for i in range(75)]
-    plan += [("reveal", i / 180) for i in range(180)]
+    plan += [("sim", n)] * fr(tm.get("sim_hold", 1))
+    brk = tm.get("brk", [2.5] * len(rows))
+    for r in range(1, len(rows) + 1):
+        k = fr(brk[r - 1])
+        plan += [("break", r, min(1, i / 75)) for i in range(k)]
+    rv = fr(tm.get("reveal", 6))
+    plan += [("reveal", min(1, i / 180)) for i in range(rv)]
 
     with tempfile.TemporaryDirectory() as tmp:
         last_key, img = None, None
@@ -233,7 +250,7 @@ def main(cfg_path, out):
     for label, score, sub, _ in rows:
         print(f"  {label}: {score} {sub}")
     t_tape = 3 + len(stats) * 3 + 1.5
-    print(f"  timings: hook 0-3s | tape 3-{t_tape:.1f}s | sim {t_tape:.1f}-{t_tape + 21:.1f}s | "
+    if not tm: print(f"  timings: hook 0-3s | tape 3-{t_tape:.1f}s | sim {t_tape:.1f}-{t_tape + 21:.1f}s | "
           f"breakdown {t_tape + 21:.1f}-{t_tape + 28.5:.1f}s | reveal {t_tape + 28.5:.1f}-{len(plan) / FPS:.1f}s")
 
 

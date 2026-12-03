@@ -1,0 +1,76 @@
+{
+ "title": "2011 BARCA vs 2017 REAL MADRID",
+ "caption": "2011 Barca vs 2017 Real Madrid... who you got?? \ud83e\udd14",
+ "sims": 1000,
+ "sport": "soccer",
+ "a": {
+  "name": "'11 BARCA",
+  "line": "UCL + LA LIGA",
+  "short": "FCB",
+  "color": "#A50044",
+  "accent": "#EDBB00",
+  "rating": 1.95,
+  "full": "2011 BARCA"
+ },
+ "b": {
+  "name": "'17 MADRID",
+  "line": "UCL + LA LIGA",
+  "short": "RMA",
+  "color": "#FFFFFF",
+  "accent": "#1B3A8A",
+  "rating": 1.7,
+  "full": "2017 MADRID"
+ },
+ "stats": [
+  [
+   "LA LIGA RECORD (W-D-L)",
+   "30-6-2",
+   "29-6-3",
+   "a"
+  ],
+  [
+   "LEAGUE POINTS",
+   "96",
+   "93",
+   "a"
+  ],
+  [
+   "LEAGUE GOALS SCORED",
+   "95",
+   "106",
+   "b"
+  ],
+  [
+   "LEAGUE GOALS CONCEDED",
+   "21",
+   "41",
+   "a"
+  ],
+  [
+   "TOP SCORER (ALL COMPS)",
+   "MESSI 53",
+   "RONALDO 42",
+   "a"
+  ]
+ ],
+ "two_leg": true,
+ "timing": {
+  "hook": 9.0,
+  "tape": [
+   6.1,
+   2.2,
+   3.45,
+   4.05,
+   4.35
+  ],
+  "sim": 11.7,
+  "sim_hold": 0.85,
+  "brk": [
+   2.05,
+   2.2,
+   2.25,
+   7.35
+  ],
+  "reveal": 8.95
+ }
+}
